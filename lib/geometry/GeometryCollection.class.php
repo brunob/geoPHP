@@ -12,12 +12,12 @@ class GeometryCollection extends Collection
   // MultiPoint or a LineString, since they share the same structure (collection
   // of points). So we need to call out the type explicitly. 
   public function asArray() {
-    $array = array();
+    $array = [];
     foreach ($this->components as $component) {
-      $array[] = array(
+      $array[] = [
         'type' => $component->geometryType(),
         'components' => $component->asArray(),
-      );
+      ];
     }
     return $array;
   }

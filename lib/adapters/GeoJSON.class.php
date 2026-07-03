@@ -28,7 +28,7 @@ class GeoJSON extends GeoAdapter
 
     // Check to see if it's a FeatureCollection
     if ($input->type == 'FeatureCollection') {
-      $geoms = array();
+      $geoms = [];
       foreach ($input->features as $feature) {
         $geoms[] = $this->read($feature);
       }
@@ -64,7 +64,7 @@ class GeoJSON extends GeoAdapter
   }
 
   private function arrayToLineString($array) {
-    $points = array();
+    $points = [];
     foreach ($array as $comp_array) {
       $points[] = $this->arrayToPoint($comp_array);
     }
@@ -72,7 +72,7 @@ class GeoJSON extends GeoAdapter
   }
 
   private function arrayToPolygon($array) {
-    $lines = array();
+    $lines = [];
     foreach ($array as $comp_array) {
       $lines[] = $this->arrayToLineString($comp_array);
     }
@@ -80,7 +80,7 @@ class GeoJSON extends GeoAdapter
   }
 
   private function arrayToMultiPoint($array) {
-    $points = array();
+    $points = [];
     foreach ($array as $comp_array) {
       $points[] = $this->arrayToPoint($comp_array);
     }
@@ -88,7 +88,7 @@ class GeoJSON extends GeoAdapter
   }
 
   private function arrayToMultiLineString($array) {
-    $lines = array();
+    $lines = [];
     foreach ($array as $comp_array) {
       $lines[] = $this->arrayToLineString($comp_array);
     }
@@ -96,7 +96,7 @@ class GeoJSON extends GeoAdapter
   }
 
   private function arrayToMultiPolygon($array) {
-    $polys = array();
+    $polys = [];
     foreach ($array as $comp_array) {
       $polys[] = $this->arrayToPolygon($comp_array);
     }
@@ -104,7 +104,7 @@ class GeoJSON extends GeoAdapter
   }
 
   private function objToGeometryCollection($obj) {
-    $geoms = array();
+    $geoms = [];
     if (empty($obj->geometries)) {
       throw new Exception('Invalid GeoJSON: GeometryCollection with no component geometries');
     }
@@ -133,22 +133,22 @@ class GeoJSON extends GeoAdapter
 
   public function getArray($geometry) {
     if ($geometry->getGeomType() == 'GeometryCollection') {
-      $component_array = array();
+      $component_array = [];
       foreach ($geometry->components as $component) {
-        $component_array[] = array(
+        $component_array[] = [
           'type' => $component->geometryType(),
           'coordinates' => $component->asArray(),
-        );
+        ];
       }
-      return array(
+      return [
         'type'=> 'GeometryCollection',
         'geometries'=> $component_array,
-      );
+      ];
     }
-    else return array(
+    else return [
       'type'=> $geometry->getGeomType(),
       'coordinates'=> $geometry->asArray(),
-    );
+    ];
   }
 }
 

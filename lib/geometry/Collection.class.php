@@ -10,14 +10,14 @@
  */
 abstract class Collection extends Geometry
 {
-  public $components = array();
+  public $components = [];
 
   /**
    * Constructor: Checks and sets component geometries
    *
    * @param array $components array of geometries
    */
-  public function __construct($components = array()) {
+  public function __construct($components = []) {
     if (!is_array($components)) {
       throw new Exception("Component geometries must be passed as an array");
     }
@@ -86,12 +86,12 @@ abstract class Collection extends Geometry
       }
 
       $geos_ring = $envelope->exteriorRing();
-      return array(
+      return [
         'maxy' => $geos_ring->pointN(3)->getY(),
         'miny' => $geos_ring->pointN(1)->getY(),
         'maxx' => $geos_ring->pointN(1)->getX(),
         'minx' => $geos_ring->pointN(3)->getX(),
-      );
+      ];
     }
 
     // Go through each component and get the max and min x and y
@@ -115,16 +115,16 @@ abstract class Collection extends Geometry
       $i++;
     }
 
-    return array(
+    return [
       'maxy' => $maxy,
       'miny' => $miny,
       'maxx' => $maxx,
       'minx' => $minx,
-    );
+    ];
   }
 
   public function asArray() {
-    $array = array();
+    $array = [];
     foreach ($this->components as $component) {
       $array[] = $component->asArray();
     }
@@ -151,7 +151,7 @@ abstract class Collection extends Geometry
       return $this->geos()->boundary();
     }
 
-    $components_boundaries = array();
+    $components_boundaries = [];
     foreach ($this->components as $component) {
       $components_boundaries[] = $component->boundary();
     }
@@ -229,7 +229,7 @@ abstract class Collection extends Geometry
   }
 
   public function getPoints() {
-    $points = array();
+    $points = [];
     foreach ($this->components as $component) {
       foreach ($component->getPoints() as $point) {
         $points[] = $point;
@@ -290,7 +290,7 @@ abstract class Collection extends Geometry
   }
 
   public function explode() {
-    $parts = array();
+    $parts = [];
     foreach ($this->components as $component) {
       foreach ($component->explode() as $subComponent) {
         $parts[] = $subComponent;

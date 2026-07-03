@@ -39,7 +39,7 @@ class Polygon extends Collection
     }
     foreach ($this->components as $delta => $component) {
       if ($delta != 0) {
-        $inner_poly = new Polygon(array($component));
+        $inner_poly = new Polygon([$component]);
         $area -= $inner_poly->area();
       }
     }
@@ -58,7 +58,7 @@ class Polygon extends Collection
     
     $c = count($pts);
     if((int)$c == '0') return NULL;
-    $cn = array('x' => '0', 'y' => '0');
+    $cn = ['x' => '0', 'y' => '0'];
     $a = $this->area(TRUE, TRUE);
     
     // If this is a polygon with no area. Just return the first point.
@@ -88,10 +88,10 @@ class Polygon extends Collection
   public function outermostPoint() {
 		$centroid = $this->getCentroid();
 
-		$max = array('length' => 0, 'point' => null);
+		$max = ['length' => 0, 'point' => null];
 
 		foreach($this->getPoints() as $point) {
-			$lineString = new LineString(array($centroid, $point));
+			$lineString = new LineString([$centroid, $point]);
 
 			if($lineString->length() > $max['length']) {
 				$max['length'] = $lineString->length();
@@ -154,7 +154,7 @@ class Polygon extends Collection
     $vertices = $this->getPoints();
 
     // Check if the point sits exactly on a vertex
-    if ($this->pointOnVertex($point, $vertices)) {
+    if ($this->pointOnVertex($point)) {
       return $pointOnVertex ? TRUE : FALSE;
     }
   

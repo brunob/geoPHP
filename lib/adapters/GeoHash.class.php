@@ -16,54 +16,54 @@ class GeoHash extends GeoAdapter{
   /**
    * array of neighbouring hash character maps.
    */
-  private $neighbours = array (
+  private $neighbours =  [
       // north
-      'top' => array (
+      'top' =>  [
           'even' => 'p0r21436x8zb9dcf5h7kjnmqesgutwvy',
           'odd' => 'bc01fg45238967deuvhjyznpkmstqrwx'
-      ),
+      ],
       // east
-      'right' => array (
+      'right' =>  [
           'even' => 'bc01fg45238967deuvhjyznpkmstqrwx',
           'odd' => 'p0r21436x8zb9dcf5h7kjnmqesgutwvy'
-      ),
+      ],
       // west
-      'left' => array (
+      'left' =>  [
           'even' => '238967debc01fg45kmstqrwxuvhjyznp',
           'odd' => '14365h7k9dcfesgujnmqp0r2twvyx8zb'
-      ),
+      ],
       // south
-      'bottom' => array (
+      'bottom' =>  [
           'even' => '14365h7k9dcfesgujnmqp0r2twvyx8zb',
           'odd' => '238967debc01fg45kmstqrwxuvhjyznp'
-      )
-  );
+      ]
+  ];
 
   /**
    * array of bordering hash character maps.
    */
-  private $borders = array (
+  private $borders =  [
       // north
-      'top' => array (
+      'top' =>  [
           'even' => 'prxz',
           'odd' => 'bcfguvyz'
-      ),
+      ],
       // east
-      'right' => array (
+      'right' =>  [
           'even' => 'bcfguvyz',
           'odd' => 'prxz'
-      ),
+      ],
       // west
-      'left' => array (
+      'left' =>  [
           'even' => '0145hjnp',
           'odd' => '028b'
-      ),
+      ],
       // south
-      'bottom' => array (
+      'bottom' =>  [
           'even' => '028b',
           'odd' => '0145hjnp'
-      )
-  );
+      ]
+  ];
 
   /**
    * Convert the geohash to a Point. The point is 2-dimensional.
@@ -77,15 +77,15 @@ class GeoHash extends GeoAdapter{
       return new Point($ll['medlon'], $ll['medlat']);
     }
     else {
-      return new Polygon(array(
-        new LineString(array(
+      return new Polygon([
+        new LineString([
           new Point($ll['minlon'], $ll['maxlat']),
           new Point($ll['maxlon'], $ll['maxlat']),
           new Point($ll['maxlon'], $ll['minlat']),
           new Point($ll['minlon'], $ll['minlat']),
           new Point($ll['minlon'], $ll['maxlat']),
-        ))
-      ));
+        ])
+      ]);
     }
   }
 
@@ -104,7 +104,7 @@ class GeoHash extends GeoAdapter{
     else {
       // The geohash is the hash grid ID that fits the envelope
       $envelope = $geometry->envelope();
-      $geohashes = array();
+      $geohashes = [];
       $geohash = '';
       foreach ($envelope->getPoints() as $point) {
         $geohashes[] = $this->encodePoint($point, 0.0000001);
@@ -134,7 +134,7 @@ class GeoHash extends GeoAdapter{
     if ($precision === NULL) {
       $lap = strlen($point->y())-strpos($point->y(),".");
       $lop = strlen($point->x())-strpos($point->x(),".");
-      $precision = pow(10,-max($lap-1,$lop-1,0))/2;
+      $precision = 10 ** -max($lap-1,$lop-1,0)/2;
     }
 
     $minlat =  -90;
@@ -153,7 +153,7 @@ class GeoHash extends GeoAdapter{
           // even char, even bit OR odd char, odd bit...a lon
           $next = ($minlon+$maxlon)/2;
           if($point->x()>$next) {
-            $chr |= pow(2,$b);
+            $chr |= 2 ** $b;
             $minlon = $next;
           } else {
             $maxlon = $next;
@@ -163,7 +163,7 @@ class GeoHash extends GeoAdapter{
           // odd char, even bit OR even char, odd bit...a lat
           $next = ($minlat+$maxlat)/2;
           if($point->y()>$next) {
-            $chr |= pow(2,$b);
+            $chr |= 2 ** $b;
             $minlat = $next;
           } else {
             $maxlat = $next;
@@ -184,7 +184,7 @@ class GeoHash extends GeoAdapter{
    * @see https://github.com/asonge/php-geohash/issues/1
    */
   private function decode($hash){
-    $ll = array();
+    $ll = [];
     $minlat =  -90;
     $maxlat =   90;
     $minlon = -180;
@@ -241,7 +241,7 @@ class GeoHash extends GeoAdapter{
     $last = substr($hash, -1);
     $type = (strlen($hash) % 2)? 'odd': 'even';
     $base = substr($hash, 0, strlen($hash) - 1);
-    if(strpos(($this->borders[$direction][$type]), $last) !== false){
+    if(str_contains(($this->borders[$direction][$type]), $last)){
         $base = $this->adjacent($base, $direction);
     }
     return $base.$this->table[strpos($this->neighbours[$direction][$type], $last)];

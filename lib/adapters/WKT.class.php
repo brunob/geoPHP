@@ -82,7 +82,7 @@ class WKT extends GeoAdapter
     if ($data_string == 'EMPTY') return new LineString();
 
     $parts = explode(',',$data_string);
-    $points = array();
+    $points = [];
     foreach ($parts as $part) {
       $points[] = $this->parsePoint($part);
     }
@@ -96,7 +96,7 @@ class WKT extends GeoAdapter
     if ($data_string == 'EMPTY') return new Polygon();
 
     $parts = explode('),(',$data_string);
-    $lines = array();
+    $lines = [];
     foreach ($parts as $part) {
       if (!$this->beginsWith($part,'(')) $part = '(' . $part;
       if (!$this->endsWith($part,')'))   $part = $part . ')';
@@ -112,7 +112,7 @@ class WKT extends GeoAdapter
     if ($data_string == 'EMPTY') return new MultiPoint();
 
     $parts = explode(',',$data_string);
-    $points = array();
+    $points = [];
     foreach ($parts as $part) {
       $points[] = $this->parsePoint($part);
     }
@@ -126,7 +126,7 @@ class WKT extends GeoAdapter
     if ($data_string == 'EMPTY') return new MultiLineString();
 
     $parts = explode('),(',$data_string);
-    $lines = array();
+    $lines = [];
     foreach ($parts as $part) {
       // Repair the string if the explode broke it
       if (!$this->beginsWith($part,'(')) $part = '(' . $part;
@@ -143,7 +143,7 @@ class WKT extends GeoAdapter
     if ($data_string == 'EMPTY') return new MultiPolygon();
 
     $parts = explode(')),((',$data_string);
-    $polys = array();
+    $polys = [];
     foreach ($parts as $part) {
       // Repair the string if the explode broke it
       if (!$this->beginsWith($part,'((')) $part = '((' . $part;
@@ -159,8 +159,8 @@ class WKT extends GeoAdapter
     // If it's marked as empty, then return an empty geom-collection
     if ($data_string == 'EMPTY') return new GeometryCollection();
 
-    $geometries = array();
-    $matches = array();
+    $geometries = [];
+    $matches = [];
     $str = preg_replace('/,\s*([A-Za-z])/', '|$1', $data_string);
     $components = explode('|', trim($str));
 
@@ -195,7 +195,7 @@ class WKT extends GeoAdapter
   }
 
   protected function beginsWith($str, $char) {
-    if (substr($str,0,strlen($char)) == $char) return TRUE;
+    if (str_starts_with($str, $char)) return TRUE;
     else return FALSE;
   }
 
@@ -235,7 +235,7 @@ class WKT extends GeoAdapter
    * @return string
    */
   public function extractData($geometry) {
-    $parts = array();
+    $parts = [];
     switch ($geometry->geometryType()) {
       case 'Point':
         return $geometry->getX().' '.$geometry->getY();

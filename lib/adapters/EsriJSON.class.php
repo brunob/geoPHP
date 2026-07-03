@@ -32,7 +32,7 @@ class EsriJSON extends GeoAdapter {
     //$inputSpatialReference = isset($input->geometry) ? $input->geometry->spatialReference : $input->spatialReference;
 
     if (property_exists($input, 'x') && property_exists($input, 'y')) {
-      $coords = array($input->x, $input->y);
+      $coords = [$input->x, $input->y];
       if (property_exists($input, 'z')) {
         $coords[] = $input->z;
       }
@@ -58,16 +58,16 @@ class EsriJSON extends GeoAdapter {
 
     if ((isset($input->compressedGeometry) && $input->compressedGeometry) || (isset($input->geometry)) && $input->geometry) {
       if ($input->compressedGeometry) {
-        $input->geometry = (object) array(
-          'paths' => array(
+        $input->geometry = (object) [
+          'paths' => [
             $this->decompressGeometry($input->compressedGeometry)
-          ),
-        );
+          ],
+        ];
       }
       return $this->read($input->geometry);
     }
     if ((isset($input->features)) && $input->features) {
-      $geometries = array();
+      $geometries = [];
       foreach ($input->features as $feature) {
         $geometries[] = $this->read($feature);
       }
@@ -79,14 +79,14 @@ class EsriJSON extends GeoAdapter {
 
   protected function arrayToPoint($array) {
     return new Point(
-      isset($array[0]) ? $array[0] : NULL,
-      isset($array[1]) ? $array[1] : NULL,
-      isset($array[2]) ? $array[2] : NULL
+      $array[0] ?? NULL,
+      $array[1] ?? NULL,
+      $array[2] ?? NULL
     );
   }
 
   protected function arrayToMultiPoint($array) {
-    $points = array();
+    $points = [];
     foreach ($array as $comp_array) {
       $points[] = $this->arrayToPoint($comp_array);
     }
@@ -94,7 +94,7 @@ class EsriJSON extends GeoAdapter {
   }
 
   protected function arrayToLineString($array) {
-    $points = array();
+    $points = [];
     foreach ($array as $comp_array) {
       $points[] = $this->arrayToPoint($comp_array);
     }
@@ -102,7 +102,7 @@ class EsriJSON extends GeoAdapter {
   }
 
   protected function arrayToPolygon($array) {
-    $lines = array();
+    $lines = [];
     foreach ($array as $comp_array) {
       $lines[] = $this->arrayToLineString($comp_array);
     }
@@ -110,7 +110,7 @@ class EsriJSON extends GeoAdapter {
   }
 
   protected function arrayToMultiLineString($array) {
-    $lines = array();
+    $lines = [];
     foreach ($array as $comp_array) {
       $lines[] = $this->arrayToLineString($comp_array);
     }
@@ -118,7 +118,7 @@ class EsriJSON extends GeoAdapter {
   }
 
   protected function arrayToMultiPolygon($array) {
-    $polys = array();
+    $polys = [];
     foreach ($array as $comp_array) {
       $polys[] = $this->arrayToPolygon($comp_array);
     }
@@ -143,7 +143,7 @@ class EsriJSON extends GeoAdapter {
   }
 
   protected function getArray(Geometry $geometry) {
-    $result = array('spatialReference' => (object) array('wkid' => 4326));
+    $result = ['spatialReference' => (object) ['wkid' => 4326]];
     switch ($geometry->geometryType()) {
       case "Point":
         $result['x'] = $geometry->x();
@@ -156,7 +156,7 @@ class EsriJSON extends GeoAdapter {
         $result['points'] = $geometry->asArray();
         break;
       case "LineString":
-        $result['paths'] = array($geometry->asArray());
+        $result['paths'] = [$geometry->asArray()];
         break;
       case "MultiLineString":
         $result['paths'] = $geometry->asArray();
@@ -168,7 +168,7 @@ class EsriJSON extends GeoAdapter {
         $result['rings'] = $this->flattenMultiPolygonRings($geometry->asArray());
         break;
       case "GeometryCollection":
-        $result['features'] = array();
+        $result['features'] = [];
         foreach ($geometry->getComponents() as $component) {
           $result['features'][] = $this->getArray($component);
         }
@@ -188,8 +188,8 @@ class EsriJSON extends GeoAdapter {
   protected function decompressGeometry($str) {
     $xDiffPrev = 0;
     $yDiffPrev = 0;
-    $points = array();
-    $strings = array();
+    $points = [];
+    $strings = [];
     // Split the string into an array on the + and - characters
     $string = preg_match_all('/((\+|\-)[^\+\-]+)/', $str, $strings);
 
@@ -204,9 +204,9 @@ class EsriJSON extends GeoAdapter {
 
       // j+1 is the offset for the y value
       // Convert the value from base 32 and add the previous y value
-      $y = (intval($strings[i + 1], 32) + $yDiffPrev);
+      $y = (intval($strings[$i + 1], 32) + $yDiffPrev);
       $yDiffPrev = $y;
-      array_push($points, array($x / $coefficient, $y / $coefficient));
+      array_push($points, [$x / $coefficient, $y / $coefficient]);
     }
 
     return $points;
@@ -275,7 +275,7 @@ class EsriJSON extends GeoAdapter {
    * @return array The oriented rings.
    */
   protected function orientRings($polygon) {
-    $output = array();
+    $output = [];
     $outerRing = $this->closeRing(array_shift($polygon));
     if (count($outerRing) >= 4) {
       if (!$this->ringIsClockwise($outerRing)) {
@@ -325,7 +325,7 @@ class EsriJSON extends GeoAdapter {
    * @return array The flattened rings.
    */
   protected function flattenMultiPolygonRings($rings) {
-    $output = array();
+    $output = [];
     for ($i = 0; $i < count($rings); $i++) {
       $polygon = $this->orientRings($rings[$i]);
       for ($j = count($polygon) - 1; $j >= 0; $j--) {
@@ -444,8 +444,8 @@ class EsriJSON extends GeoAdapter {
    * @return Geometry The converted rings.
    */
   protected function convertRingsToGeometry($rings) {
-    $outerRings = array();
-    $holes = array();
+    $outerRings = [];
+    $holes = [];
 
     // For each ring.
     for ($r = 0; $r < count($rings); $r++) {
@@ -455,7 +455,7 @@ class EsriJSON extends GeoAdapter {
       }
       // Is this ring an outer ring? Is it clockwise?
       if ($this->ringIsClockwise($ring)) {
-        $polygon = array($ring);
+        $polygon = [$ring];
         // Push to outer rings.
         array_push($outerRings, $polygon);
       }
@@ -465,7 +465,7 @@ class EsriJSON extends GeoAdapter {
       }
     }
 
-    $uncontainedHoles = array();
+    $uncontainedHoles = [];
 
     // While there are holes left...
     while (count($holes)) {
@@ -511,7 +511,7 @@ class EsriJSON extends GeoAdapter {
       // Hole does not intersect ANY outer ring at this point.
       // Make it an outer ring.
       if (!$intersects) {
-        array_push($outerRings, array(array_reverse(hole)));
+        array_push($outerRings, [array_reverse($hole)]);
       }
     }
 

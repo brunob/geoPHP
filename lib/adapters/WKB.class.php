@@ -105,7 +105,7 @@ class WKB extends GeoAdapter
     $line_coords = unpack('d*', fread($mem,$line_length[1]*$this->dimension*8));
 
     // We have our coords, build up the linestring
-    $components = array();
+    $components = [];
     $i = 1;
     $num_coords = count($line_coords);
     while ($i <= $num_coords) {
@@ -119,7 +119,7 @@ class WKB extends GeoAdapter
     // Get the number of linestring expected in this poly out of the first 4 bytes
     $poly_length = unpack('L',fread($mem,4));
 
-    $components = array();
+    $components = [];
     $i = 1;
     while ($i <= $poly_length[1]) {
       $components[] = $this->getLinstring($mem);
@@ -132,7 +132,7 @@ class WKB extends GeoAdapter
     // Get the number of items expected in this multi out of the first 4 bytes
     $multi_length = unpack('L',fread($mem,4));
 
-    $components = array();
+    $components = [];
     $i = 1;
     while ($i <= $multi_length[1]) {
       $components[] = $this->getGeometry($mem);

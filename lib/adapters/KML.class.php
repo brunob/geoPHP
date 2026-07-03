@@ -65,7 +65,7 @@ class KML extends GeoAdapter
     $this->xmlobj = $xmlobj;
     try {
       $geom = $this->geomFromXML();
-    } catch(InvalidText $e) {
+    } catch(InvalidText) {
         throw new Exception("Cannot Read Geometry From KML: ". $text);
     } catch(Exception $e) {
         throw $e;
@@ -75,7 +75,7 @@ class KML extends GeoAdapter
   }
 
   protected function geomFromXML() {
-    $geometries = array();
+    $geometries = [];
     $geom_types = geoPHP::geometryList();
     $placemark_elements = $this->xmlobj->getElementsByTagName('placemark');
     if ($placemark_elements->length) {
@@ -102,7 +102,7 @@ class KML extends GeoAdapter
   }
 
   protected function childElements($xml, $nodename = '') {
-    $children = array();
+    $children = [];
     if ($xml->childNodes) {
       foreach ($xml->childNodes as $child) {
         if ($child->nodeName == $nodename) {
@@ -125,7 +125,7 @@ class KML extends GeoAdapter
 
   protected function parseLineString($xml) {
     $coordinates = $this->_extractCoordinates($xml);
-    $point_array = array();
+    $point_array = [];
     foreach ($coordinates as $set) {
       $point_array[] = new Point($set[0],$set[1]);
     }
@@ -133,7 +133,7 @@ class KML extends GeoAdapter
   }
 
   protected function parsePolygon($xml) {
-    $components = array();
+    $components = [];
 
     $outer_boundary_element_a = $this->childElements($xml, 'outerboundaryis');
     if (empty($outer_boundary_element_a)) {
@@ -161,7 +161,7 @@ class KML extends GeoAdapter
   }
 
   protected function parseGeometryCollection($xml) {
-    $components = array();
+    $components = [];
     $geom_types = geoPHP::geometryList();
     foreach ($xml->childNodes as $child) {
       $nodeName = ($child->nodeName == 'linearring') ? 'linestring' : $child->nodeName;
@@ -175,7 +175,7 @@ class KML extends GeoAdapter
 
   protected function _extractCoordinates($xml) {
     $coord_elements = $this->childElements($xml, 'coordinates');
-    $coordinates = array();
+    $coordinates = [];
     if (count($coord_elements)) {
       $coord_sets = explode(' ', preg_replace('/[\r\n\t]+/', ' ', $coord_elements[0]->nodeValue));
       foreach ($coord_sets as $set_string) {

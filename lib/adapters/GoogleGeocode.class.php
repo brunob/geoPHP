@@ -59,14 +59,14 @@ class GoogleGeocode extends GeoAdapter
       }
       if ($return_multiple == TRUE) {
         if ($return_type == 'point') {
-          $points = array();
+          $points = [];
           foreach ($this->result->results as $delta => $item) {
             $points[] = $this->getPoint($delta);
           }
           return new MultiPoint($points);
         }
         if ($return_type == 'bounds' || $return_type == 'polygon') {
-          $polygons = array();
+          $polygons = [];
           foreach ($this->result->results as $delta => $item) {
             $polygons[] = $this->getPolygon($delta);
           }
@@ -126,15 +126,15 @@ class GoogleGeocode extends GeoAdapter
   }
 
   private function getPolygon($delta = 0) {
-    $points = array (
+    $points =  [
       $this->getTopLeft($delta),
       $this->getTopRight($delta),
       $this->getBottomRight($delta),
       $this->getBottomLeft($delta),
       $this->getTopLeft($delta),
-    );
+    ];
     $outer_ring = new LineString($points);
-    return new Polygon(array($outer_ring));
+    return new Polygon([$outer_ring]);
   }
 
   private function getTopLeft($delta = 0) {

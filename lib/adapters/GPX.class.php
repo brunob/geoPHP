@@ -58,7 +58,7 @@ class GPX extends GeoAdapter
     $this->xmlobj = $xmlobj;
     try {
       $geom = $this->geomFromXML();
-    } catch(InvalidText $e) {
+    } catch(InvalidText) {
         throw new Exception("Cannot Read Geometry From GPX: ". $text);
     } catch(Exception $e) {
         throw $e;
@@ -68,7 +68,7 @@ class GPX extends GeoAdapter
   }
   
   protected function geomFromXML() {
-    $geometries = array();
+    $geometries = [];
     $geometries = array_merge($geometries, $this->parseWaypoints());
     $geometries = array_merge($geometries, $this->parseTracks());
     $geometries = array_merge($geometries, $this->parseRoutes());
@@ -81,7 +81,7 @@ class GPX extends GeoAdapter
   }
   
   protected function childElements($xml, $nodename = '') {
-    $children = array();
+    $children = [];
     foreach ($xml->childNodes as $child) {
       if ($child->nodeName == $nodename) {
         $children[] = $child;
@@ -91,7 +91,7 @@ class GPX extends GeoAdapter
   }
   
   protected function parseWaypoints() {
-    $points = array();
+    $points = [];
     $wpt_elements = $this->xmlobj->getElementsByTagName('wpt');
     foreach ($wpt_elements as $wpt) {
       $lat = $wpt->attributes->getNamedItem("lat")->nodeValue;
@@ -102,10 +102,10 @@ class GPX extends GeoAdapter
   }
   
   protected function parseTracks() {
-    $lines = array();
+    $lines = [];
     $trk_elements = $this->xmlobj->getElementsByTagName('trk');
     foreach ($trk_elements as $trk) {
-      $components = array();
+      $components = [];
       foreach ($this->childElements($trk, 'trkseg') as $trkseg) {
         foreach ($this->childElements($trkseg, 'trkpt') as $trkpt) {
           $lat = $trkpt->attributes->getNamedItem("lat")->nodeValue;
@@ -119,10 +119,10 @@ class GPX extends GeoAdapter
   }
   
   protected function parseRoutes() {
-    $lines = array();
+    $lines = [];
     $rte_elements = $this->xmlobj->getElementsByTagName('rte');
     foreach ($rte_elements as $rte) {
-      $components = array();
+      $components = [];
       foreach ($this->childElements($rte, 'rtept') as $rtept) {
         $lat = $rtept->attributes->getNamedItem("lat")->nodeValue;
         $lon = $rtept->attributes->getNamedItem("lon")->nodeValue;

@@ -13,7 +13,7 @@ class LineString extends Collection
    * @param array $points An array of at least two points with
    * which to build the LineString
    */
-  public function __construct($points = array()) {
+  public function __construct($points = []) {
     if (count($points) == 1) {
       throw new Exception("Cannot construct a LineString with a single point");
     }
@@ -69,7 +69,7 @@ class LineString extends Collection
     foreach ($this->getPoints() as $delta => $point) {
       $previous_point = $this->geometryN($delta);
       if ($previous_point) {
-        $length += sqrt(pow(($previous_point->getX() - $point->getX()), 2) + pow(($previous_point->getY()- $point->getY()), 2));
+        $length += sqrt(($previous_point->getX() - $point->getX()) ** 2 + ($previous_point->getY() - $point->getY()) ** 2);
       }
     }
     return $length;
@@ -92,8 +92,8 @@ class LineString extends Collection
         $radius *
           atan2(
             sqrt(
-              pow(cos($lat2) * sin($dlon), 2) +
-                pow(cos($lat1) * sin($lat2) - sin($lat1) * cos($lat2) * cos($dlon), 2)
+              (cos($lat2) * sin($dlon)) ** 2 +
+                (cos($lat1) * sin($lat2) - sin($lat1) * cos($lat2) * cos($dlon)) ** 2
             )
             ,
             sin($lat1) * sin($lat2) +
@@ -125,12 +125,12 @@ class LineString extends Collection
   }
 
   public function explode() {
-    $parts = array();
+    $parts = [];
     $points = $this->getPoints();
 
     foreach ($points as $i => $point) {
       if (isset($points[$i+1])) {
-        $parts[] = new LineString(array($point, $points[$i+1]));
+        $parts[] = new LineString([$point, $points[$i+1]]);
       }
     }
     return $parts;

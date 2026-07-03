@@ -57,7 +57,7 @@ class GeoRSS extends GeoAdapter
     $this->xmlobj = $xmlobj;
     try {
       $geom = $this->geomFromXML();
-    } catch(InvalidText $e) {
+    } catch(InvalidText) {
         throw new Exception("Cannot Read Geometry From GeoRSS: ". $text);
     } catch(Exception $e) {
         throw $e;
@@ -67,7 +67,7 @@ class GeoRSS extends GeoAdapter
   }
   
   protected function geomFromXML() {
-    $geometries = array();
+    $geometries = [];
     $geometries = array_merge($geometries, $this->parsePoints());
     $geometries = array_merge($geometries, $this->parseLines());
     $geometries = array_merge($geometries, $this->parsePolygons());
@@ -82,7 +82,7 @@ class GeoRSS extends GeoAdapter
   }
   
   protected function getPointsFromCoords($string) {
-    $coords = array();
+    $coords = [];
 
     if (empty($string)) {
       return $coords;
@@ -104,7 +104,7 @@ class GeoRSS extends GeoAdapter
   }
   
   protected function parsePoints() {
-    $points = array();
+    $points = [];
     $pt_elements = $this->xmlobj->getElementsByTagName('point');
     foreach ($pt_elements as $pt) {
       if ($pt->hasChildNodes()) {
@@ -121,7 +121,7 @@ class GeoRSS extends GeoAdapter
   }
   
   protected function parseLines() {
-    $lines = array();
+    $lines = [];
     $line_elements = $this->xmlobj->getElementsByTagName('line');
     foreach ($line_elements as $line) {
       $components = $this->getPointsFromCoords(trim($line->firstChild->nodeValue));
@@ -131,13 +131,13 @@ class GeoRSS extends GeoAdapter
   }
   
   protected function parsePolygons() {
-    $polygons = array();
+    $polygons = [];
     $poly_elements = $this->xmlobj->getElementsByTagName('polygon');
     foreach ($poly_elements as $poly) {
       if ($poly->hasChildNodes()) {
         $points = $this->getPointsFromCoords(trim($poly->firstChild->nodeValue));
         $exterior_ring = new LineString($points);
-        $polygons[] = new Polygon(array($exterior_ring));
+        $polygons[] = new Polygon([$exterior_ring]);
       }
       else {
         // It's an EMPTY polygon
@@ -149,19 +149,19 @@ class GeoRSS extends GeoAdapter
   
   // Boxes are rendered into polygons
   protected function parseBoxes() {
-    $polygons = array();
+    $polygons = [];
     $box_elements = $this->xmlobj->getElementsByTagName('box');
     foreach ($box_elements as $box) {
       $parts = explode(' ',trim($box->firstChild->nodeValue));
-      $components = array(
+      $components = [
         new Point($parts[3], $parts[2]),
         new Point($parts[3], $parts[0]),
         new Point($parts[1], $parts[0]),
         new Point($parts[1], $parts[2]),
         new Point($parts[3], $parts[2]),
-      );
+      ];
       $exterior_ring = new LineString($components);
-      $polygons[] = new Polygon(array($exterior_ring));
+      $polygons[] = new Polygon([$exterior_ring]);
     }
     return $polygons;
   }
@@ -169,7 +169,7 @@ class GeoRSS extends GeoAdapter
   // Circles are rendered into points
   // @@TODO: Add good support once we have circular-string geometry support
   protected function parseCircles() {
-    $points = array();
+    $points = [];
     $circle_elements = $this->xmlobj->getElementsByTagName('circle');
     foreach ($circle_elements as $circle) {
       $parts = explode(' ',trim($circle->firstChild->nodeValue));
@@ -180,24 +180,13 @@ class GeoRSS extends GeoAdapter
   
   protected function geometryToGeoRSS($geom) {
     $type = strtolower($geom->getGeomType());
-    switch ($type) {
-      case 'point':
-        return $this->pointToGeoRSS($geom);
-        break;
-      case 'linestring':
-        return $this->linestringToGeoRSS($geom);
-        break;
-      case 'polygon':
-        return $this->PolygonToGeoRSS($geom);
-        break;
-      case 'multipoint':
-      case 'multilinestring':
-      case 'multipolygon':
-      case 'geometrycollection':
-        return $this->collectionToGeoRSS($geom);
-        break;
-    }
-    return $output;
+    return match ($type) {
+        'point' => $this->pointToGeoRSS($geom),
+        'linestring' => $this->linestringToGeoRSS($geom),
+        'polygon' => $this->PolygonToGeoRSS($geom),
+        'multipoint', 'multilinestring', 'multipolygon', 'geometrycollection' => $this->collectionToGeoRSS($geom),
+        default => $output,
+    };
   }
   
   private function pointToGeoRSS($geom) {

@@ -6,7 +6,7 @@
  */
 class Point extends Geometry
 {
-  public $coords = array(2);
+  public $coords = [2];
   protected $geom_type = 'Point';
   protected $dimension = 2;
 
@@ -21,7 +21,7 @@ class Point extends Geometry
 
     // Check if it's an empty point
     if ($x === NULL && $y === NULL) {
-      $this->coords = array(NULL, NULL);
+      $this->coords = [NULL, NULL];
       $this->dimension = 0;
       return;
     }
@@ -46,17 +46,17 @@ class Point extends Geometry
 
     // Check if it's NAN
     if (is_nan($x) && is_nan($y)) {
-      $this->coords = array(NULL, NULL);
+      $this->coords = [NULL, NULL];
       $this->dimension = 0;
       return;
     }
 
     // Add poitional elements
     if ($this->dimension == 2) {
-      $this->coords = array($x, $y);
+      $this->coords = [$x, $y];
     }
     if ($this->dimension == 3) {
-      $this->coords = array($x, $y, $z);
+      $this->coords = [$x, $y, $z];
     }
   }
 
@@ -111,12 +111,12 @@ class Point extends Geometry
   }
 
   public function getBBox() {
-    return array(
+    return [
       'maxy' => $this->getY(),
       'miny' => $this->getY(),
       'maxx' => $this->getX(),
       'minx' => $this->getX(),
-    );
+    ];
   }
 
   public function asArray($assoc = FALSE) {
@@ -162,11 +162,11 @@ class Point extends Geometry
   }
 
   public function getPoints() {
-    return array($this);
+    return [$this];
   }
 
   public function equals($geometry) {
-    if (get_class($geometry) != 'Point') {
+    if ($geometry::class != 'Point') {
       return FALSE;
     }
     if (!$this->isEmpty() && !$geometry->isEmpty()) {
