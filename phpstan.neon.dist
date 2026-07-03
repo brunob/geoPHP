@@ -1,0 +1,9 @@
+parameters:
+	paths:
+		- .
+	excludePaths:
+		analyseAndScan:
+			- tests
+			- vendor
+			- rector.php
+	level: 1
